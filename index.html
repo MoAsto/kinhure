@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>金のフレーズ 復習番号</title>
+<style>
+:root{--bg:#edefec;--sf:#fff;--ink:#1d2421;--mute:#68716c;--line:#d8ddd9;--gold:#a67c1a;--goldbg:#f1e3b8;--ng:#a8392f;--ngbg:#f4d9d5;--ok-ink:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#14191a;--sf:#1e2527;--ink:#e8ebe9;--mute:#8f9a95;--line:#2f3a3c;--gold:#d6ab3f;--goldbg:#3a3118;--ng:#e2766c;--ngbg:#3d2420;--ok-ink:#1a1500}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic",system-ui,sans-serif;line-height:1.6}
+#app{max-width:520px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top,0px)) 16px calc(96px + env(safe-area-inset-bottom,0px))}
+.num,.chip,.big{font-family:"Hiragino Mincho ProN","Noto Serif JP","Yu Mincho",Georgia,serif;font-variant-numeric:tabular-nums}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+h1{font-size:16px;margin:0;font-weight:700}
+#sync{font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:99px;padding:2px 10px;background:var(--sf)}
+#sync.bad{color:var(--ng);border-color:var(--ng)}
+.card{background:var(--sf);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+.sum{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.sum div{background:var(--sf);border:1px solid var(--line);border-radius:14px;padding:14px}
+.sum small{display:block;color:var(--mute);font-size:12px}
+.sum .big{font-size:34px;font-weight:700;line-height:1.2;color:var(--gold)}
+.sum .big.r{font-size:26px}
+.bar{height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin:6px 0 4px}
+.bar i{display:block;height:100%;background:var(--gold)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sp{justify-content:space-between}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:var(--sf);color:var(--mute);padding:6px 12px;font-size:13px}
+.seg button.on{background:var(--goldbg);color:var(--gold);font-weight:700}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:8px;margin-top:10px}
+.chip{border:1px solid var(--line);background:var(--sf);color:var(--ink);border-radius:12px;padding:12px 0;font-size:21px;font-weight:700;text-align:center}
+.chip.weak{border-color:var(--gold);box-shadow:inset 0 -3px 0 var(--gold)}
+.chip.done{opacity:.35}
+.chip.ng{background:var(--ngbg);border-color:var(--ng);color:var(--ng)}
+button,input{font:inherit;color:inherit}
+.btn{border:1px solid var(--line);background:var(--sf);border-radius:12px;padding:11px 16px;font-weight:600}
+.btn.pri{background:var(--gold);border-color:var(--gold);color:var(--ok-ink)}
+.btn.dng{color:var(--ng);border-color:var(--ng)}
+.btn.blk{width:100%}
+input[type=text],input[type=password],input[type=number],input[type=url]{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px;font-size:16px}
+label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
+h2{font-size:15px;margin:0 0 6px}
+.mute{color:var(--mute);font-size:13px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--sf);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;border:0;background:none;padding:14px 0;font-size:13px;color:var(--mute)}
+nav button.on{color:var(--gold);font-weight:700;box-shadow:inset 0 3px 0 var(--gold)}
+.ov{position:fixed;inset:0;background:var(--bg);z-index:10;display:flex;flex-direction:column;padding:calc(12px + env(safe-area-inset-top,0px)) 20px calc(20px + env(safe-area-inset-bottom,0px))}
+.ov .mid{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+.ov .big{font-size:clamp(110px,40vw,190px);font-weight:700;line-height:1;color:var(--ink)}
+.ov .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.jb{border-radius:18px;border:2px solid;padding:22px 0 16px;font-size:22px;font-weight:700;background:var(--sf)}
+.jb small{display:block;font-size:12px;font-weight:400;margin-top:2px}
+.jb.ok{background:var(--gold);border-color:var(--gold);color:var(--ok-ink)}
+.jb.ng{border-color:var(--ng);color:var(--ng)}
+.md{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:20;display:flex;align-items:center;justify-content:center;padding:24px}
+.md div{background:var(--sf);border-radius:16px;padding:20px;max-width:360px;width:100%}
+.cal{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-top:8px}
+.cal i{aspect-ratio:1;border-radius:5px;background:var(--line);font-style:normal;font-size:10px;display:flex;align-items:center;justify-content:center;color:var(--mute)}
+.cal i.l1{background:var(--goldbg)}.cal i.l2{background:color-mix(in srgb,var(--gold) 55%,var(--sf))}.cal i.l3{background:var(--gold);color:var(--ok-ink)}
+.fc{display:flex;gap:6px;align-items:flex-end;height:90px;margin-top:8px}
+.fc div{flex:1;text-align:center;font-size:11px;color:var(--mute);display:flex;flex-direction:column;justify-content:flex-end;height:100%}
+.fc b{display:block;background:var(--gold);border-radius:4px 4px 0 0;min-height:2px;margin-bottom:3px}
+.kv{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)}
+.kv:last-child{border:0}
+.err{background:var(--ngbg);color:var(--ng);border-radius:10px;padding:8px 12px;font-size:13px;margin-bottom:12px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<input type="file" id="file" accept="application/json" hidden>
+<script>
+'use strict';
+// ===== 定数・復習間隔（ここを書き換えれば間隔を調整できる）=====
+const INTERVALS = [1, 3, 7, 14, 30, 60];      // stage0→1日後, stage1→3日後 ...
+const SOLID_STAGE = 4;                         // この段階以上を「定着」と表示
+const DEF = { daily_new: 10, daily_review_limit: 50, total_words: 1000 };
+const KEY = 'kinfure_v1';
+
+// 間隔計算を1か所に分離（SM-2などに差し替える場合はここだけ直す）
+const ivl = st => INTERVALS[Math.min(st, INTERVALS.length - 1)];
+function nextState(c, res, t) {
+  if (res === 'ok') { const st = c.stage + 1; return { ...c, stage: st, next: addDays(t, ivl(st)), last: t }; }
+  return { ...c, stage: 0, next: addDays(t, 1), fail: c.fail + 1, last: t };
+}
+function previewDays(c, res) { return res === 'ok' ? ivl(c.stage + 1) : 1; }
+
+// ===== 日付（端末のローカル時間、YYYY-MM-DD文字列）=====
+const pad = n => String(n).padStart(2, '0');
+const fmt = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const today = () => fmt(new Date());
+function addDays(s, k) { const [y, m, d] = s.split('-').map(Number); return fmt(new Date(y, m - 1, d + k)); }
+
+// ===== 状態 =====
+let S = { cards: [], settings: { ...DEF }, log: [] };
+let Q = [];                                    // 未送信キュー
+let cfg = { url: '', token: '' };
+let ui = { tab: 'home', sort: 'num', sel: new Set(), judge: null, modal: null, busy: false, syncing: false, err: '' };
+
+function ls(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
+function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+const blank = () => ({ status: '未学習', stage: 0, next: '', fail: 0, last: '' });
+const ST = ['未学習', '学習中', 'マスター済み'];
+const isD = s => /^\d{4}-\d{2}-\d{2}$/.test(s || '');
+const iv = (v, d, lo, hi) => { v = parseInt(v, 10); if (isNaN(v)) v = d; return Math.max(lo, Math.min(hi, v)); };
+
+// 値の検証と補正（スプレッドシートを直接編集されても壊れない）
+function fixCard(c) {
+  const o = { status: ST.includes(c.status) ? c.status : '未学習', stage: iv(c.stage, 0, 0, 6), next: isD(c.next) ? c.next : '', fail: iv(c.fail, 0, 0, 9999), last: isD(c.last) ? c.last : '' };
+  if (o.status === '学習中' && !o.next) o.next = today();
+  return o;
+}
+function fixSettings(s) {
+  s = s || {};
+  return { daily_new: iv(s.daily_new, DEF.daily_new, 0, 200), daily_review_limit: iv(s.daily_review_limit, DEF.daily_review_limit, 1, 1000), total_words: iv(s.total_words, DEF.total_words, 1, 5000) };
+}
+function buildCards(rows, total) {
+  const a = Array.from({ length: total }, blank);
+  (rows || []).forEach(r => { const n = Number(r[0]); if (n >= 1 && n <= total) a[n - 1] = fixCard({ status: r[1], stage: r[2], next: r[3], fail: r[4], last: r[5] }); });
+  return a;
+}
+const cardRow = (n, c) => [n, c.status, c.stage, c.next, c.fail, c.last];
+function trimLog() { const cut = addDays(today(), -60); S.log = S.log.filter(l => l.date >= cut); }
+function persist() { lsSet(KEY, S); lsSet(KEY + 'q', Q); }
+
+function boot() {
+  const c = ls(KEY + 'cfg'); if (c) cfg = { url: c.url || '', token: c.token || '' };
+  const d = ls(KEY);
+  if (d && Array.isArray(d.cards)) { S.settings = fixSettings(d.settings); S.cards = d.cards.map(fixCard); S.log = Array.isArray(d.log) ? d.log : []; }
+  S.settings = fixSettings(S.settings);
+  while (S.cards.length < S.settings.total_words) S.cards.push(blank());
+  Q = ls(KEY + 'q') || [];
+  render(); load();
+}
+
+// ===== 通信 =====
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+async function post(body) {
+  const r = await fetch(cfg.url, { method: 'POST', body: JSON.stringify(body) });   // text/plainで送りプリフライトを避ける
+  return r.json();
+}
+function enqueue(p) {
+  const last = Q[Q.length - 1];
+  if (!p.reset && last && !(ui.syncing && Q.length === 1)) {   // 送信中の先頭以外にはまとめる
+    const m = new Map((last.cards || []).map(c => [c[0], c]));
+    (p.cards || []).forEach(c => m.set(c[0], c));
+    last.cards = [...m.values()];
+    last.logs = (last.logs || []).concat(p.logs || []);
+    if (p.settings) last.settings = { ...(last.settings || {}), ...p.settings };
+  } else Q.push({ id: uid(), cards: [], logs: [], ...p });
+  lsSet(KEY + 'q', Q);
+}
+async function flush() {
+  if (!cfg.url || ui.syncing || !Q.length) { updSync(); return; }
+  ui.syncing = true; updSync();
+  try {
+    while (Q.length) {
+      const r = await post({ ...Q[0], token: cfg.token });
+      if (!r.ok) throw new Error(r.error || '送信に失敗');
+      Q.shift(); lsSet(KEY + 'q', Q);
+    }
+    ui.err = '';
+  } catch (e) { ui.err = '同期できません（あとで自動再送します）: ' + e.message; }
+  ui.syncing = false; updSync();
+}
+async function load() {
+  if (!cfg.url) { updSync(); return; }
+  ui.busy = true; render();
+  await flush();
+  if (!Q.length) {
+    try {
+      const r = await (await fetch(cfg.url + (cfg.url.includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(cfg.token))).json();
+      if (!r.ok) throw new Error(r.error || '読み込み失敗');
+      S.settings = fixSettings(r.settings);
+      S.cards = buildCards(r.cards, S.settings.total_words);
+      S.log = (r.log || []).map(l => ({ date: l[0], n: Number(l[1]), result: l[2] }));
+      persist(); ui.err = '';
+    } catch (e) { ui.err = '読み込めません（保存済みのデータで動作中）: ' + e.message; }
+  }
+  ui.busy = false; render();
+}
+window.addEventListener('online', flush);
+function syncText() {
+  if (!cfg.url) return 'ローカルのみ';
+  if (ui.syncing || ui.busy) return '同期中…';
+  const n = Q.reduce((s, q) => s + (q.cards || []).length + (q.reset ? 1 : 0), 0);
+  return n ? `未同期 ${n}件` : '同期済み';
+}
+function updSync() {
+  const el = document.getElementById('sync'); if (!el) return;
+  el.textContent = syncText(); el.className = ui.err ? 'bad' : '';
+  const e = document.getElementById('errbox'); if (e) { e.textContent = ui.err; e.style.display = ui.err ? 'block' : 'none'; }
+}
+
+// ===== 変更の反映（ローカル→キュー→送信）=====
+function commit(changes, logs, settings) {
+  const p = { cards: [], logs: [], settings: settings || null };
+  changes.forEach(([n, c]) => { S.cards[n - 1] = c; p.cards.push(cardRow(n, c)); });
+  logs.forEach(([d, n, r]) => { S.log.push({ date: d, n, result: r }); p.logs.push([d, n, r]); });
+  trimLog(); persist(); enqueue(p); render(); flush();
+}
+
+// ===== 今日の出題 =====
+function todayInfo() {
+  const t = today(), done = {}, newToday = [];
+  S.log.forEach(l => { if (l.date === t) { if (l.result === 'new') newToday.push(l.n); else done[l.n] = l.result; } });
+  const total = S.settings.total_words;
+  let due = [];
+  S.cards.forEach((c, i) => { if (i < total && c.status === '学習中' && c.next && c.next <= t && !((i + 1) in done)) due.push(i + 1); });
+  due.sort((a, b) => S.cards[a - 1].next.localeCompare(S.cards[b - 1].next) || S.cards[b - 1].fail - S.cards[a - 1].fail || a - b); // 古い順→苦手順
+  due = due.slice(0, Math.max(0, S.settings.daily_review_limit - Object.keys(done).length));
+  let list = due.concat(Object.keys(done).map(Number));
+  list.sort(ui.sort === 'weak' ? ((a, b) => S.cards[b - 1].fail - S.cards[a - 1].fail || a - b) : ((a, b) => a - b));
+  const remain = Math.max(0, S.settings.daily_new - newToday.length), prop = [];
+  for (let i = 0; i < total && prop.length < remain; i++) if (S.cards[i].status === '未学習') prop.push(i + 1);
+  return { t, list, done, newToday, prop };
+}
+function rng(a) {            // [41,42,43,50] → "41〜43, 50"
+  const s = [...a].sort((x, y) => x - y), o = [];
+  for (let i = 0; i < s.length;) { let j = i; while (j + 1 < s.length && s[j + 1] === s[j] + 1) j++; o.push(j > i ? `${s[i]}〜${s[j]}` : `${s[i]}`); i = j + 1; }
+  return o.join(', ');
+}
+function parseNums(str) {
+  const out = new Set(), total = S.settings.total_words;
+  String(str).split(/[,、\s]+/).forEach(p => {
+    let m = p.match(/^(\d+)\s*[-〜~ー–]\s*(\d+)$/);
+    if (m) { let a = +m[1], b = +m[2]; if (a > b) [a, b] = [b, a]; for (let i = a; i <= b && i <= total; i++) if (i >= 1) out.add(i); }
+    else if (/^\d+$/.test(p) && +p >= 1 && +p <= total) out.add(+p);
+  });
+  return [...out].sort((a, b) => a - b);
+}
+
+// ===== 操作 =====
+function judge(n, res) {
+  const t = today(); if (S.cards[n - 1].status !== '学習中') return;
+  const info = todayInfo(); const order = info.list.filter(x => !(x in info.done) && x !== n);
+  const idx = info.list.indexOf(n); const nxt = info.list.slice(idx + 1).find(x => order.includes(x)) || order[0] || null;
+  ui.judge = nxt; ui.sel.delete(n);
+  commit([[n, nextState(S.cards[n - 1], res, t)]], [[t, n, res]]);
+}
+function register(nums) {
+  const t = today(); if (!nums.length) return;
+  const ch = nums.filter(n => S.cards[n - 1].status !== 'マスター済み').map(n => [n, { ...S.cards[n - 1], status: '学習中', stage: 0, next: addDays(t, 1), last: t }]);
+  commit(ch, ch.map(([n]) => [t, n, 'new']));
+}
+function setMaster(nums, on) {
+  const ch = nums.map(n => { const c = S.cards[n - 1]; return [n, on ? { ...c, status: 'マスター済み', next: '' } : { ...c, status: '未学習', stage: 0, next: '' }]; });
+  commit(ch, []);
+}
+function bulkSend() {
+  const info = todayInfo(), t = today();
+  const undone = info.list.filter(n => !(n in info.done));
+  if (!undone.length) return;
+  commit(undone.map(n => [n, nextState(S.cards[n - 1], ui.sel.has(n) ? 'ng' : 'ok', t)]), undone.map(n => [t, n, ui.sel.has(n) ? 'ng' : 'ok']));
+  ui.sel.clear(); render();
+}
+function ask(msg, ok) { ui.modal = { msg, ok }; render(); }
+
+// ===== 画面 =====
+const $ = id => (document.getElementById(id) || {}).value;
+function render() {
+  const app = document.getElementById('app');
+  const view = { home: vHome, bulk: vBulk, stats: vStats, set: vSet }[ui.tab]();
+  app.innerHTML = `<header><h1>金のフレーズ 復習</h1><span id="sync">${syncText()}</span></header>
+  <div class="err" id="errbox" style="display:${ui.err ? 'block' : 'none'}">${ui.err}</div>${ui.busy ? '<p class="mute">読み込み中…</p>' : ''}${view}
+  <nav>${[['home', '今日'], ['bulk', '一括判定'], ['stats', '統計'], ['set', '設定']].map(([k, l]) => `<button class="${ui.tab === k ? 'on' : ''}" data-a="tab" data-v="${k}">${l}</button>`).join('')}</nav>${ovJudge()}${ovModal()}`;
+  updSync();
+}
+function vHome() {
+  const i = todayInfo(), d = Object.keys(i.done).length, tot = i.list.length, pct = tot ? Math.round(d / tot * 100) : 0;
+  const rem = tot - d;
+  return `${cfg.url ? '' : '<div class="card mute">スプレッドシートに未接続です（この端末だけに保存）。「設定」で接続できます。</div>'}
+  <div class="sum"><div><small>復習 残り</small><span class="big num">${rem}<span style="font-size:16px">個</span></span></div>
+  <div><small>今日の新規</small><span class="big r num">${i.newToday.length >= S.settings.daily_new ? '登録済み' : rng(i.prop) || 'なし'}</span></div></div>
+  <div class="card"><div class="row sp"><b>復習の番号</b><span class="seg"><button class="${ui.sort === 'num' ? 'on' : ''}" data-a="sort" data-v="num">番号順</button><button class="${ui.sort === 'weak' ? 'on' : ''}" data-a="sort" data-v="weak">苦手優先</button></span></div>
+  <div class="bar"><i style="width:${pct}%"></i></div><div class="mute">${d} / ${tot} 完了</div>
+  ${tot ? `<div class="chips">${i.list.map(n => `<button class="chip ${n in i.done ? 'done' : ''} ${S.cards[n - 1].fail >= 3 ? 'weak' : ''}" data-a="chip" data-v="${n}">${n}</button>`).join('')}</div>` : '<p class="mute">今日の復習はありません。</p>'}</div>
+  <div class="card"><h2>新規の登録</h2>
+  ${i.prop.length ? `<p class="mute">本で ${rng(i.prop)} 番を学習したら登録します。明日から復習に出ます。</p><button class="btn pri blk" data-a="regprop">${rng(i.prop)} 番を学習した</button>` : '<p class="mute">今日の新規はここまでです。</p>'}
+  <label>番号を指定して登録（例: 1-10 / 5,8,12）</label><div class="row"><input type="text" id="regin" inputmode="numeric" placeholder="1-10" style="flex:1;width:auto"><button class="btn" data-a="regfree">登録</button></div></div>`;
+}
+function vBulk() {
+  const i = todayInfo(), und = i.list.filter(n => !(n in i.done));
+  return `<div class="card"><h2>一括判定</h2><p class="mute">本を見ながら確認し、<b>できなかった番号だけ</b>タップ。残りは全部「できた」にします。</p>
+  ${und.length ? `<div class="chips">${und.map(n => `<button class="chip ${ui.sel.has(n) ? 'ng' : ''}" data-a="sel" data-v="${n}">${n}</button>`).join('')}</div>
+  <p class="mute">できなかった ${ui.sel.size} 個 ／ できた ${und.length - ui.sel.size} 個</p><button class="btn pri blk" data-a="bulksend">まとめて送信</button>` : '<p class="mute">判定する番号はありません。</p>'}</div>`;
+}
+function stats() {
+  const t = today(), total = S.settings.total_words, c = { un: 0, ing: 0, solid: 0, mas: 0 }, fc = Array(7).fill(0), weak = [];
+  S.cards.slice(0, total).forEach((x, i) => {
+    if (x.status === '未学習') c.un++; else if (x.status === 'マスター済み') c.mas++; else if (x.stage >= SOLID_STAGE) c.solid++; else c.ing++;
+    if (x.status === '学習中' && x.next) { for (let k = 0; k < 7; k++) if (x.next === addDays(t, k) || (k === 0 && x.next < t)) { fc[k]++; break; } }
+    if (x.fail > 0) weak.push([i + 1, x.fail]);
+  });
+  weak.sort((a, b) => b[1] - a[1] || a[0] - b[0]);
+  const cnt = {}; S.log.forEach(l => cnt[l.date] = (cnt[l.date] || 0) + 1);
+  let streak = 0, d = cnt[t] ? t : addDays(t, -1); while (cnt[d]) { streak++; d = addDays(d, -1); }
+  return { c, fc, weak: weak.slice(0, 10), cnt, streak };
+}
+function vStats() {
+  const s = stats(), t = today(), mx = Math.max(1, ...s.fc);
+  const cal = Array.from({ length: 30 }, (_, k) => { const dt = addDays(t, k - 29), n = s.cnt[dt] || 0; return `<i class="${n > 15 ? 'l3' : n > 5 ? 'l2' : n ? 'l1' : ''}" title="${dt}: ${n}">${dt.slice(8)}</i>`; }).join('');
+  return `<div class="card"><div class="row sp"><b>連続学習日数</b><span class="big num" style="font-size:30px;color:var(--gold)">${s.streak}日</span></div><p class="mute" style="margin:0">記録は直近60日分から数えます</p></div>
+  <div class="card"><h2>習熟度</h2>${[['未学習', s.c.un], ['学習中', s.c.ing], ['定着', s.c.solid], ['マスター済み', s.c.mas]].map(([k, v]) => `<div class="kv"><span>${k}</span><b class="num">${v}</b></div>`).join('')}</div>
+  <div class="card"><h2>直近30日</h2><div class="cal">${cal}</div></div>
+  <div class="card"><h2>今後7日間の復習予定</h2><div class="fc">${s.fc.map((v, k) => `<div><span>${v}</span><b style="height:${v / mx * 60}px"></b>${k ? addDays(t, k).slice(5).replace('-', '/') : '今日'}</div>`).join('')}</div></div>
+  <div class="card"><h2>苦手ランキング</h2>${s.weak.length ? s.weak.map(([n, f], k) => `<div class="kv"><span>${k + 1}位　<b class="num">${n}</b>番</span><span>${f}回</span></div>`).join('') : '<p class="mute">まだありません</p>'}</div>`;
+}
+function vSet() {
+  const s = S.settings;
+  return `<div class="card"><h2>学習の設定</h2>
+  <label>1日の新規数</label><input type="number" id="s_new" inputmode="numeric" value="${s.daily_new}">
+  <label>1日の復習上限</label><input type="number" id="s_lim" inputmode="numeric" value="${s.daily_review_limit}">
+  <label>総語数</label><input type="number" id="s_tot" inputmode="numeric" value="${s.total_words}">
+  <p></p><button class="btn pri blk" data-a="saveset">保存</button></div>
+  <div class="card"><h2>接続（Googleスプレッドシート）</h2>
+  <label>ウェブアプリのURL</label><input type="url" id="c_url" value="${cfg.url}" placeholder="https://script.google.com/macros/s/…/exec">
+  <label>合言葉</label><input type="password" id="c_tok" value="${cfg.token}">
+  <p></p><div class="row"><button class="btn pri" data-a="savecfg" style="flex:1">保存して同期</button><button class="btn" data-a="sync">手動同期</button></div></div>
+  <div class="card"><h2>番号の管理</h2><label>マスター済みにする／戻す番号（例: 1-30）</label><input type="text" id="m_in" inputmode="numeric">
+  <p></p><div class="row"><button class="btn" data-a="master" style="flex:1">マスター済みにする</button><button class="btn" data-a="unmaster" style="flex:1">未学習に戻す</button></div></div>
+  <div class="card"><h2>バックアップ</h2><div class="row"><button class="btn" data-a="export" style="flex:1">JSON書き出し</button><button class="btn" data-a="import" style="flex:1">JSON読み込み</button></div>
+  <p></p><button class="btn dng blk" data-a="reset">全データをリセット</button></div>`;
+}
+function ovJudge() {
+  if (!ui.judge) return '';
+  const n = ui.judge, c = S.cards[n - 1], i = todayInfo(), rem = i.list.filter(x => !(x in i.done)).length;
+  return `<div class="ov"><div class="row sp"><button class="btn" data-a="close">閉じる</button><span class="mute">残り ${rem}個</span></div>
+  <div class="mid"><div class="big num">${n}</div><p class="mute">${c.fail ? `これまでの失敗 ${c.fail}回` : '本の番号を見て確認'}</p></div>
+  <div class="two"><button class="jb ng" data-a="ng" data-v="${n}">できなかった<small>次回は${previewDays(c, 'ng')}日後</small></button>
+  <button class="jb ok" data-a="ok" data-v="${n}">できた<small>次回は${previewDays(c, 'ok')}日後</small></button></div></div>`;
+}
+function ovModal() {
+  return ui.modal ? `<div class="md"><div><p style="margin-top:0">${ui.modal.msg}</p><div class="row"><button class="btn" data-a="mno" style="flex:1">やめる</button><button class="btn pri" data-a="myes" style="flex:1">実行</button></div></div></div>` : '';
+}
+
+// ===== イベント =====
+function exportJSON() {
+  const blob = new Blob([JSON.stringify({ v: 1, settings: S.settings, cards: S.cards, log: S.log })], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `kinfure-${today()}.json`; a.click();
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  const a = b.dataset.a, v = b.dataset.v;
+  if (a === 'tab') { ui.tab = v; ui.sel.clear(); render(); }
+  else if (a === 'sort') { ui.sort = v; render(); }
+  else if (a === 'chip') { const i = todayInfo(); if (!(+v in i.done)) { ui.judge = +v; render(); } }
+  else if (a === 'close') { ui.judge = null; render(); }
+  else if (a === 'ok' || a === 'ng') judge(+v, a);
+  else if (a === 'sel') { const n = +v; ui.sel.has(n) ? ui.sel.delete(n) : ui.sel.add(n); render(); }
+  else if (a === 'bulksend') bulkSend();
+  else if (a === 'regprop') register(todayInfo().prop);
+  else if (a === 'regfree') register(parseNums($('regin')));
+  else if (a === 'saveset') {
+    const ns = fixSettings({ daily_new: $('s_new'), daily_review_limit: $('s_lim'), total_words: $('s_tot') });
+    S.settings = ns; while (S.cards.length < ns.total_words) S.cards.push(blank());
+    commit([], [], ns);
+  }
+  else if (a === 'savecfg') { cfg = { url: ($('c_url') || '').trim(), token: $('c_tok') || '' }; lsSet(KEY + 'cfg', cfg); ui.tab = 'home'; load(); }
+  else if (a === 'sync') load();
+  else if (a === 'master') setMaster(parseNums($('m_in')), true);
+  else if (a === 'unmaster') setMaster(parseNums($('m_in')), false);
+  else if (a === 'export') exportJSON();
+  else if (a === 'import') document.getElementById('file').click();
+  else if (a === 'reset') ask('学習の記録をすべて消します（設定は残ります）。元に戻せません。', () => {
+    S.cards = Array.from({ length: S.settings.total_words }, blank); S.log = []; Q = []; persist();
+    enqueue({ reset: true }); flush();
+  });
+  else if (a === 'mno') { ui.modal = null; render(); }
+  else if (a === 'myes') { const f = ui.modal.ok; ui.modal = null; f(); render(); }
+});
+document.getElementById('file').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const d = JSON.parse(r.result); if (!d || !Array.isArray(d.cards)) throw 0;
+      ask('このファイルの内容で、いまのデータを置き換えます。', () => {
+        S.settings = fixSettings(d.settings); S.cards = d.cards.map(fixCard);
+        while (S.cards.length < S.settings.total_words) S.cards.push(blank());
+        S.log = Array.isArray(d.log) ? d.log : []; trimLog(); Q = []; persist();
+        enqueue({ reset: true, settings: S.settings, cards: S.cards.map((c, i) => cardRow(i + 1, c)), logs: S.log.map(l => [l.date, l.n, l.result]) }); flush();
+      });
+    } catch (x) { ui.err = '読み込めないファイルです'; render(); }
+  };
+  r.readAsText(f); e.target.value = '';
+});
+boot();
+</script>
+</body>
+</html>
